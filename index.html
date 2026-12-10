@@ -54,6 +54,8 @@ button:active{opacity:.7}
 #rec{width:72px;height:72px;border-radius:50%;border:4px solid #fff;background:transparent;padding:0;display:grid;place-items:center;flex:none}
 #rec i{width:54px;height:54px;border-radius:50%;background:var(--rec);transition:all .2s}
 #rec.going i{width:28px;height:28px;border-radius:6px}
+#bFlip{position:absolute;right:calc(var(--sr) + 14px);bottom:calc(var(--sb) + 96px);width:52px;height:52px;border-radius:50%;padding:0;display:none;place-items:center;background:rgba(22,22,24,.6);border:1px solid rgba(255,255,255,.2)}
+.on #bFlip{display:grid}.recording #bFlip,.sheeton #bFlip{display:none!important}
 #time{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--sb) + 94px);display:none;gap:8px;align-items:center;background:rgba(0,0,0,.6);padding:4px 12px;border-radius:99px;font-variant-numeric:tabular-nums;font-size:15px}
 #time.show{display:flex}
 #time b{width:9px;height:9px;border-radius:50%;background:var(--rec);animation:bl 1s infinite}
@@ -113,6 +115,7 @@ button:active{opacity:.7}
 </div>
 
 <div id="count"></div>
+<button id="bFlip" aria-label="카메라 전환"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7h-3l-2-3H9L7 7H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1z"/><path d="M9 13.5a3 3 0 0 1 5.2-2"/><path d="M15 12.5a3 3 0 0 1-5.2 2"/><path d="M14.5 9.5v2h-2"/><path d="M9.5 16.5v-2h2"/></svg></button>
 <div id="time"><b></b><span id="clock">00:00</span></div>
 
 <div id="bar">
@@ -160,7 +163,7 @@ button:active{opacity:.7}
     <div class="it"><div class="lab">카운트다운</div><div class="seg" id="cd"><button data-v="0">없음</button><button data-v="3">3초</button><button data-v="5">5초</button></div><small>녹화 버튼을 누르고 녹화가 시작되기 전까지 기다리는 시간이에요.</small></div>
     <div class="it"><div class="lab">녹화 시작하면</div><div class="seg" id="auto"><button data-v="1">대본 자동 재생</button><button data-v="0">내가 직접 탭</button></div></div>
     <div class="it"><div class="lab">화면 미리보기</div><div class="seg" id="mir"><button data-v="1">거울처럼</button><button data-v="0">그대로</button></div><small>내 화면에서만 바뀌어요. 저장되는 영상은 항상 실제 모습이에요.</small></div>
-    <div class="it"><div class="lab">화질</div><div class="seg" id="q"><button data-v="720">720p (용량 작게)</button><button data-v="1080">1080p (선명하게)</button></div></div>
+    <div class="it"><div class="lab">화질</div><div class="seg" id="q"><button data-v="720">720p</button><button data-v="1080">1080p</button><button data-v="2160">4K (최고)</button></div><small id="qNow"></small><small>4K는 용량이 커서 아주 길게 찍으면 앱이 멈출 수 있어요. 긴 영상은 1080p를 추천해요.</small></div>
   </div>
   <p class="note">가로로 찍으려면 제어 센터에서 ‘화면 세로 고정’을 끄고, 녹화 전에 휴대폰을 돌려 두세요. 녹화 중에 방향을 바꾸면 영상이 어긋날 수 있어요. 저장되는 영상은 좌우가 뒤집히지 않은 실제 모습이에요.</p>
 </div></div>
@@ -183,7 +186,7 @@ const cam=$('cam'),box=$('box'),txt=$('txt'),src=$('src');
 const LS={get(k,d){try{const v=localStorage.getItem('sp_'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('sp_'+k,JSON.stringify(v))}catch(e){}}};
 
 const SAMPLE='안녕하세요! 오늘은 제가 직접 써 본 제품을 소개해 드릴게요.\n\n이 대본은 예시예요.\n아래 ‘대본’ 버튼을 눌러 내 대본을 붙여넣으세요.\n\n창을 탭하면 대본이 흐르기 시작하고, 다시 탭하면 멈춰요.\n손가락으로 끌면 앞뒤로 옮길 수 있어요.\n\n− + 버튼으로 속도를 바꾸고, ‘설정’에서 글자 크기와 창 크기를 바꿀 수 있어요.';
-const S=Object.assign({fs:32,bh:38,bw:92,op:0,al:'center',cd:'3',auto:'1',mir:'1',q:'1080',spd:12},LS.get('set',{}));
+const S=Object.assign({fs:32,bh:38,bw:92,op:0,al:'center',cd:'3',auto:'1',mir:'1',q:'1080',face:'user',spd:12},LS.get('set',{}));
 if(!LS.get('v2',false)){S.op=0;LS.set('v2',true);LS.set('set',S)}
 let scripts=LS.get('scripts',null)||[{id:Date.now(),text:SAMPLE}];
 let curId=LS.get('cur',scripts[0].id);
@@ -198,7 +201,7 @@ function saveScripts(){LS.set('scripts',scripts);LS.set('cur',curId)}
 function applySet(){
   const r=document.documentElement.style;
   r.setProperty('--fs',S.fs+'px');r.setProperty('--bh',S.bh+'%');r.setProperty('--bw',S.bw+'%');r.setProperty('--op',S.op/100);
-  box.className='al-'+S.al;cam.classList.toggle('mirror',S.mir==='1');$('sV').textContent='속도 '+S.spd;
+  box.className='al-'+S.al;cam.classList.toggle('mirror',S.mir==='1'&&S.face==='user');$('sV').textContent='속도 '+S.spd;
   requestAnimationFrame(layout);
 }
 function render(){txt.textContent=(cur().text||'').trim()||'대본이 비어 있어요. ‘대본’을 눌러 붙여넣으세요.';layout()}
@@ -234,16 +237,24 @@ async function startCam(){
   $('err').textContent='';
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){$('err').textContent='이 브라우저에서는 카메라를 쓸 수 없어요. 아이폰 Safari로 열어 주세요.';return}
   if(stream)stream.getTracks().forEach(t=>t.stop());
-  const h=S.q==='1080'?1080:720,w=S.q==='1080'?1920:1280;
+  const D={'720':[1280,720],'1080':[1920,1080],'2160':[3840,2160]}[S.q]||[1920,1080];
+  const ask=([w,h])=>navigator.mediaDevices.getUserMedia({video:{facingMode:S.face,width:{ideal:w},height:{ideal:h},frameRate:{ideal:30}},audio:{echoCancellation:true,noiseSuppression:true}});
   try{
-    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:w},height:{ideal:h},frameRate:{ideal:30}},audio:{echoCancellation:true,noiseSuppression:true}});
+    try{stream=await ask(D)}catch(e){if(e&&e.name==='NotAllowedError')throw e;stream=await ask([1920,1080])}
   }catch(e){
     $('err').textContent=e&&e.name==='NotAllowedError'?'카메라나 마이크가 막혀 있어요. 아이폰 설정 → Safari → 카메라·마이크를 ‘허용’으로 바꾼 뒤 새로고침해 주세요.':'카메라를 켜지 못했어요: '+(e&&e.message||e);
     return;
   }
   cam.srcObject=stream;try{await cam.play()}catch(e){}
-  document.body.classList.add('on');keepAwake();render();
+  document.body.classList.add('on');keepAwake();applySet();render();showRes();
 }
+function resName(w,h){const m=Math.max(w,h);return m>=3840?'4K':m>=1920?'1080p':m>=1280?'720p':m+'p'}
+function showRes(){
+  const t=stream&&stream.getVideoTracks()[0];if(!t)return;
+  const st=t.getSettings?t.getSettings():{};
+  if(st.width){$('qNow').textContent=`지금 실제 화질: ${resName(st.width,st.height)} (${Math.max(st.width,st.height)}×${Math.min(st.width,st.height)})`+(S.q==='2160'&&Math.max(st.width,st.height)<3840?' · 이 카메라는 웹에서 4K를 지원하지 않아 가장 높은 화질로 찍어요.':'')}
+}
+$('bFlip').onclick=()=>{if(rec&&rec.state==='recording')return;S.face=S.face==='user'?'environment':'user';saveSet();startCam()};
 async function keepAwake(){try{if('wakeLock' in navigator&&document.visibilityState==='visible')wake=await navigator.wakeLock.request('screen')}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){keepAwake()}else if(rec&&rec.state==='recording'){rec.stop()}});
 $('bStart').onclick=startCam;
@@ -259,18 +270,18 @@ function beginRec(){
   const type=pickType();
   if(type===null){alertBox('이 기기에서는 녹화를 지원하지 않아요. iOS를 최신으로 업데이트해 주세요.');return}
   chunks=[];
-  const opt={videoBitsPerSecond:S.q==='1080'?8000000:5000000,audioBitsPerSecond:128000};if(type)opt.mimeType=type;
+  const opt={videoBitsPerSecond:S.q==='2160'?24000000:S.q==='1080'?8000000:5000000,audioBitsPerSecond:128000};if(type)opt.mimeType=type;
   try{rec=new MediaRecorder(stream,opt)}catch(e){rec=new MediaRecorder(stream)}
   rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
   rec.onstop=finishRec;
   rec.start(1000);t0=Date.now();
-  $('rec').classList.add('going');$('time').classList.add('show');
+  $('rec').classList.add('going');$('time').classList.add('show');document.body.classList.add('recording');
   clockT=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);$('clock').textContent=(s>=3600?Math.floor(s/3600)+':':'')+String(Math.floor(s/60)%60).padStart(2,'0')+':'+String(s%60).padStart(2,'0')},250);
   if(S.auto==='1'){toTop();play()}
 }
 function finishRec(){
   clearInterval(clockT);pause();
-  $('rec').classList.remove('going');$('time').classList.remove('show');$('clock').textContent='00:00';
+  $('rec').classList.remove('going');$('time').classList.remove('show');document.body.classList.remove('recording');$('clock').textContent='00:00';
   const type=(rec&&rec.mimeType)||(chunks[0]&&chunks[0].type)||'video/mp4';
   blob=new Blob(chunks,{type});chunks=[];
   const v=$('vid');if(v.src)URL.revokeObjectURL(v.src);v.src=URL.createObjectURL(blob);
@@ -352,7 +363,7 @@ document.querySelectorAll('.sheet').forEach(sh=>sh.addEventListener('click',e=>{
 applySet();render();
 
 /* 새 버전 자동 반영 */
-const VER='3';
+const VER='4';
 function checkUpdate(){
   if(rec&&rec.state==='recording')return;
   fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{
