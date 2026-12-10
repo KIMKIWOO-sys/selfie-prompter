@@ -15,7 +15,7 @@
 <style>
 :root{--bg:#000;--panel:#161618;--line:#2c2c30;--ink:#f5f5f3;--mute:#9b9ba4;--guide:#ffd23f;--rec:#ff3b30;
   --st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);
-  --fs:32px;--bh:38%;--bw:92%;--op:.55}
+  --fs:32px;--bh:38%;--bw:92%;--op:0}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);overflow:hidden;overscroll-behavior:none}
 body{font:16px/1.5 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;position:fixed;inset:0;touch-action:manipulation;-webkit-user-select:none;user-select:none}
@@ -32,10 +32,10 @@ button:active{opacity:.7}
 #box.al-right{left:auto;right:calc(var(--sr) + 8px);transform:none}
 .on #box{display:block}
 #txt{padding:14px 18px 0;font-size:var(--fs);font-weight:600;line-height:1.4;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;
-  text-shadow:0 1px 4px rgba(0,0,0,.8);will-change:transform}
+  text-shadow:0 0 2px #000,0 0 3px #000,0 1px 2px #000,0 2px 8px rgba(0,0,0,.9);will-change:transform}
 #txt.flip{transform-origin:center}
 #mark{position:absolute;left:0;top:calc(14px + var(--fs)*.7);width:0;height:0;border:7px solid transparent;border-left-color:var(--guide);margin-top:-7px}
-#boxFade{position:absolute;left:0;right:0;bottom:0;height:30%;background:linear-gradient(transparent,rgba(0,0,0,calc(var(--op) + .25)));pointer-events:none}
+#box{-webkit-mask-image:linear-gradient(#000 72%,transparent);mask-image:linear-gradient(#000 72%,transparent)}
 #hint{position:absolute;right:10px;bottom:8px;font-size:12px;color:var(--mute);pointer-events:none;background:rgba(0,0,0,.5);padding:2px 8px;border-radius:99px}
 #pbar{position:absolute;left:0;bottom:0;height:3px;background:var(--guide);width:0}
 
@@ -43,12 +43,13 @@ button:active{opacity:.7}
 #bar{position:absolute;left:0;right:0;bottom:0;display:none;align-items:center;justify-content:space-between;gap:8px;
   padding:10px calc(var(--sr) + 12px) calc(var(--sb) + 12px) calc(var(--sl) + 12px);background:linear-gradient(transparent,rgba(0,0,0,.65))}
 .on #bar{display:flex}
+.sheeton #bar,.sheeton #hint{display:none!important}
 #bar .side{display:flex;gap:8px;align-items:center;flex:1}
 #bar .side.r{justify-content:flex-end}
 .ic{background:rgba(22,22,24,.75);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font-size:14px;padding:0 12px;white-space:nowrap}
 #spd{display:flex;align-items:center;background:rgba(22,22,24,.75);border:1px solid var(--line);border-radius:12px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 #spd button{border:0;background:none;width:40px;padding:0;font-size:20px}
-#spd span{min-width:2.4em;text-align:center;font-variant-numeric:tabular-nums;font-size:14px}
+#spd span{min-width:4.2em;text-align:center;font-variant-numeric:tabular-nums;font-size:14px}
 #rec{width:72px;height:72px;border-radius:50%;border:4px solid #fff;background:transparent;padding:0;display:grid;place-items:center;flex:none}
 #rec i{width:54px;height:54px;border-radius:50%;background:var(--rec);transition:all .2s}
 #rec.going i{width:28px;height:28px;border-radius:6px}
@@ -68,24 +69,30 @@ button:active{opacity:.7}
 #err{color:#ff8a80;font-size:14px}
 
 /* 시트 */
-.sheet{position:absolute;inset:0;background:rgba(0,0,0,.55);display:none;z-index:10}
+.sheet{position:absolute;inset:0;background:transparent;display:none;z-index:10}
 .sheet.show{display:flex;align-items:flex-end;justify-content:center}
-.pan{background:var(--panel);width:100%;max-width:720px;max-height:calc(100% - var(--st) - 12px);border-radius:20px 20px 0 0;display:flex;flex-direction:column;gap:12px;
+.pan{background:rgba(16,16,18,.48);text-shadow:0 1px 3px rgba(0,0,0,.7);width:100%;max-width:720px;max-height:calc(100% - var(--st) - 12px);border-radius:20px 20px 0 0;display:flex;flex-direction:column;gap:12px;
   padding:16px calc(var(--sr) + 16px) calc(var(--sb) + 16px) calc(var(--sl) + 16px);overflow:auto;-webkit-user-select:text;user-select:text}
+#shSet .pan,#shScript .pan{max-height:58%}
+@media (orientation:landscape){#shSet.show,#shScript.show{justify-content:flex-end;align-items:stretch}
+  #shSet .pan,#shScript .pan{max-height:none;height:100%;width:min(440px,52%);border-radius:20px 0 0 20px;padding-top:calc(var(--st) + 14px)}}
+.pan button{background:rgba(0,0,0,.4);border-color:rgba(255,255,255,.18)}
 .pan h2{margin:0;font-size:19px;display:flex;justify-content:space-between;align-items:center}
 .pan h2 button{font-size:15px;background:var(--ink);color:#000;border:0;font-weight:700}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
 .chips button{flex:none;max-width:12em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;min-height:38px}
 .chips button.cur{border-color:var(--guide);color:var(--guide)}
-#src{width:100%;min-height:38vh;flex:1;resize:none;background:#0d0d0f;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:16px;line-height:1.6}
-@media (orientation:landscape){#src{min-height:34vh}}
+#src{width:100%;min-height:22vh;flex:1;resize:none;background:rgba(0,0,0,.4);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:16px;line-height:1.6}
+
 .note{font-size:13px;color:var(--mute)}
-.set{display:grid;grid-template-columns:7em minmax(0,1fr) 3.2em;gap:6px 10px;align-items:center}
-.set label{font-size:15px}
-.set output{font-size:14px;color:var(--mute);text-align:right;font-variant-numeric:tabular-nums}
-.set input[type=range]{width:100%;accent-color:var(--guide);height:36px}
-.seg{display:flex;gap:6px;grid-column:2/4}
+.set{display:flex;flex-direction:column;gap:14px}
+.it{display:flex;flex-direction:column;gap:2px}
+.lab{display:flex;justify-content:space-between;gap:10px;font-size:15px;font-weight:600}
+.lab output{font-weight:400;color:var(--guide)}
+.it small{font-size:12.5px;color:#c9c9cf}
+.set input[type=range]{width:100%;accent-color:var(--guide);height:32px;margin:0}
+.seg{display:flex;gap:6px}
 .seg button{flex:1;min-height:38px;font-size:14px}
 .seg button.cur{border-color:var(--guide);color:var(--guide)}
 #vid{width:100%;max-height:45vh;border-radius:12px;background:#000}
@@ -100,7 +107,6 @@ button:active{opacity:.7}
 <div id="box">
   <div id="txt"></div>
   <div id="mark"></div>
-  <div id="boxFade"></div>
   <div id="pbar"></div>
   <div id="hint">탭: 재생/멈춤 · 끌기: 위치 이동</div>
 </div>
@@ -115,7 +121,7 @@ button:active{opacity:.7}
   </div>
   <button id="rec" aria-label="녹화"><i></i></button>
   <div class="side r">
-    <div id="spd"><button id="sDn" aria-label="느리게">−</button><span id="sV">12</span><button id="sUp" aria-label="빠르게">+</button></div>
+    <div id="spd"><button id="sDn" aria-label="느리게">−</button><span id="sV">속도 12</span><button id="sUp" aria-label="빠르게">+</button></div>
     <button class="ic" id="bSet">설정</button>
   </div>
 </div>
@@ -145,15 +151,15 @@ button:active{opacity:.7}
 <div class="sheet" id="shSet"><div class="pan">
   <h2>설정 <button id="bSetDone">완료</button></h2>
   <div class="set">
-    <label for="fs">글자 크기</label><input id="fs" type="range" min="18" max="72" step="1"><output id="fsV"></output>
-    <label for="bh">창 높이</label><input id="bh" type="range" min="15" max="90" step="1"><output id="bhV"></output>
-    <label for="bw">창 너비</label><input id="bw" type="range" min="30" max="100" step="1"><output id="bwV"></output>
-    <label for="op">창 어둡기</label><input id="op" type="range" min="0" max="95" step="5"><output id="opV"></output>
-    <label>창 위치</label><div class="seg" id="al"><button data-v="left">왼쪽</button><button data-v="center">가운데</button><button data-v="right">오른쪽</button></div>
-    <label>카운트다운</label><div class="seg" id="cd"><button data-v="0">없음</button><button data-v="3">3초</button><button data-v="5">5초</button></div>
-    <label>녹화 시작 시</label><div class="seg" id="auto"><button data-v="1">대본 자동 재생</button><button data-v="0">직접 탭</button></div>
-    <label>화면 미리보기</label><div class="seg" id="mir"><button data-v="1">거울처럼</button><button data-v="0">그대로</button></div>
-    <label>화질</label><div class="seg" id="q"><button data-v="720">720p</button><button data-v="1080">1080p</button></div>
+    <div class="it"><div class="lab"><label for="fs">글자 크기</label><output id="fsV"></output></div><input id="fs" type="range" min="18" max="72" step="1"><small>대본 글자가 얼마나 큰지예요.</small></div>
+    <div class="it"><div class="lab"><label for="op">글자 뒤 배경</label><output id="opV"></output></div><input id="op" type="range" min="0" max="80" step="5"><small>0이면 배경 없이 글자만 떠요. 올리면 글자 뒤가 점점 어두워져서 글자가 잘 보여요.</small></div>
+    <div class="it"><div class="lab"><label for="bh">대본 창 높이</label><output id="bhV"></output></div><input id="bh" type="range" min="15" max="90" step="1"><small>화면 위에서부터 대본이 보이는 높이예요.</small></div>
+    <div class="it"><div class="lab"><label for="bw">대본 창 너비</label><output id="bwV"></output></div><input id="bw" type="range" min="30" max="100" step="1"><small>좁을수록 눈이 덜 움직여서 대본 읽는 티가 덜 나요.</small></div>
+    <div class="it"><div class="lab">대본 창 위치</div><div class="seg" id="al"><button data-v="left">왼쪽</button><button data-v="center">가운데</button><button data-v="right">오른쪽</button></div><small>가로 촬영 땐 카메라 렌즈가 있는 쪽으로 두면 시선이 자연스러워요.</small></div>
+    <div class="it"><div class="lab">카운트다운</div><div class="seg" id="cd"><button data-v="0">없음</button><button data-v="3">3초</button><button data-v="5">5초</button></div><small>녹화 버튼을 누르고 녹화가 시작되기 전까지 기다리는 시간이에요.</small></div>
+    <div class="it"><div class="lab">녹화 시작하면</div><div class="seg" id="auto"><button data-v="1">대본 자동 재생</button><button data-v="0">내가 직접 탭</button></div></div>
+    <div class="it"><div class="lab">화면 미리보기</div><div class="seg" id="mir"><button data-v="1">거울처럼</button><button data-v="0">그대로</button></div><small>내 화면에서만 바뀌어요. 저장되는 영상은 항상 실제 모습이에요.</small></div>
+    <div class="it"><div class="lab">화질</div><div class="seg" id="q"><button data-v="720">720p (용량 작게)</button><button data-v="1080">1080p (선명하게)</button></div></div>
   </div>
   <p class="note">가로로 찍으려면 제어 센터에서 ‘화면 세로 고정’을 끄고, 녹화 전에 휴대폰을 돌려 두세요. 녹화 중에 방향을 바꾸면 영상이 어긋날 수 있어요. 저장되는 영상은 좌우가 뒤집히지 않은 실제 모습이에요.</p>
 </div></div>
@@ -176,7 +182,8 @@ const cam=$('cam'),box=$('box'),txt=$('txt'),src=$('src');
 const LS={get(k,d){try{const v=localStorage.getItem('sp_'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('sp_'+k,JSON.stringify(v))}catch(e){}}};
 
 const SAMPLE='안녕하세요! 오늘은 제가 직접 써 본 제품을 소개해 드릴게요.\n\n이 대본은 예시예요.\n아래 ‘대본’ 버튼을 눌러 내 대본을 붙여넣으세요.\n\n창을 탭하면 대본이 흐르기 시작하고, 다시 탭하면 멈춰요.\n손가락으로 끌면 앞뒤로 옮길 수 있어요.\n\n− + 버튼으로 속도를 바꾸고, ‘설정’에서 글자 크기와 창 크기를 바꿀 수 있어요.';
-const S=Object.assign({fs:32,bh:38,bw:92,op:55,al:'center',cd:'3',auto:'1',mir:'1',q:'1080',spd:12},LS.get('set',{}));
+const S=Object.assign({fs:32,bh:38,bw:92,op:0,al:'center',cd:'3',auto:'1',mir:'1',q:'1080',spd:12},LS.get('set',{}));
+if(!LS.get('v2',false)){S.op=0;LS.set('v2',true);LS.set('set',S)}
 let scripts=LS.get('scripts',null)||[{id:Date.now(),text:SAMPLE}];
 let curId=LS.get('cur',scripts[0].id);
 if(!scripts.find(s=>s.id===curId))curId=scripts[0].id;
@@ -190,7 +197,7 @@ function saveScripts(){LS.set('scripts',scripts);LS.set('cur',curId)}
 function applySet(){
   const r=document.documentElement.style;
   r.setProperty('--fs',S.fs+'px');r.setProperty('--bh',S.bh+'%');r.setProperty('--bw',S.bw+'%');r.setProperty('--op',S.op/100);
-  box.className='al-'+S.al;cam.classList.toggle('mirror',S.mir==='1');$('sV').textContent=S.spd;
+  box.className='al-'+S.al;cam.classList.toggle('mirror',S.mir==='1');$('sV').textContent='속도 '+S.spd;
   requestAnimationFrame(layout);
 }
 function render(){txt.textContent=(cur().text||'').trim()||'대본이 비어 있어요. ‘대본’을 눌러 붙여넣으세요.';layout()}
@@ -217,7 +224,7 @@ box.addEventListener('pointerup',()=>{if(dy===null)return;dy=null;if(moved<=6){w
 box.addEventListener('pointercancel',()=>{dy=null});
 
 /* 속도 */
-function spd(d){S.spd=Math.min(40,Math.max(1,S.spd+d));$('sV').textContent=S.spd;saveSet()}
+function spd(d){S.spd=Math.min(40,Math.max(1,S.spd+d));$('sV').textContent='속도 '+S.spd;saveSet()}
 $('sDn').onclick=()=>spd(-1);$('sUp').onclick=()=>spd(1);
 $('bTop').onclick=()=>{toTop()};
 
@@ -296,8 +303,8 @@ $('bDrop').onclick=()=>{blob=null;const v=$('vid');v.pause();if(v.src){URL.revok
 function alertBox(m){$('dInfo').textContent='';$('dNote').textContent=m;show('shDone')}
 
 /* ---------- 시트 ---------- */
-function show(id){pause();$(id).classList.add('show')}
-function hide(id){$(id).classList.remove('show')}
+function show(id){pause();$(id).classList.add('show');document.body.classList.add('sheeton')}
+function hide(id){$(id).classList.remove('show');if(!document.querySelector('.sheet.show'))document.body.classList.remove('sheeton')}
 
 function chips(){
   $('chips').innerHTML='';
@@ -323,9 +330,15 @@ $('bDel').onclick=()=>{
 $('bDone').onclick=()=>{hide('shScript');pos=0;render()};
 
 /* 설정 */
-[['fs','px'],['bh','%'],['bw','%'],['op','%']].forEach(([k,u])=>{
-  const el=$(k),out=$(k+'V');el.value=S[k];out.textContent=S[k]+u;
-  el.addEventListener('input',()=>{S[k]=+el.value;out.textContent=el.value+u;saveSet();applySet()});
+const FMT={
+  fs:v=>(v<26?'작게':v<38?'보통':v<52?'크게':'아주 크게'),
+  op:v=>(v==0?'없음 (글자만)':v<30?'아주 연하게':v<55?'반투명':'진하게'),
+  bh:v=>`화면의 ${v}%`,
+  bw:v=>(v>=100?'화면 전체':`화면의 ${v}%`)
+};
+['fs','op','bh','bw'].forEach(k=>{
+  const el=$(k),out=$(k+'V');el.value=S[k];out.textContent=FMT[k](S[k]);
+  el.addEventListener('input',()=>{S[k]=+el.value;out.textContent=FMT[k](S[k]);saveSet();applySet()});
 });
 ['al','cd','auto','mir','q'].forEach(k=>{
   const g=$(k),mark=()=>g.querySelectorAll('button').forEach(b=>b.classList.toggle('cur',b.dataset.v===S[k]));mark();
